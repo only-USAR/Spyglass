@@ -1,0 +1,16 @@
+# Modes missing in the game's playlists.txt: name, playlist to copy, changed values
+tdm  at        name #PL_pilot_hunter  description #PL_pilot_hunter_desc  image tdm
+mfd  rotation  name #GAMEMODE_MARKED_FOR_DEATH  description #GAMEMODE_MARKED_FOR_DEATH_HINT  image mfd
+wlts lts       name #GAMEMODE_WINGMAN_LAST_TITAN_STANDING  description #GAMEMODE_WINGMAN_LAST_TITAN_STANDING_HINT  image wingman_lts  "max players" 4  min_players 4
+mfdp rotation  name #GAMEMODE_MARKED_FOR_DEATH_PRO  description #GAMEMODE_MARKED_FOR_DEATH_PRO_HINT  image mfd_pro
+ps   at        name #GAMEMODE_PILOT_SKIRMISH  description #GAMEMODE_PILOT_SKIRMISH_HINT  image ps  "max players" 16  riff_titan_availability 3  riff_spawn_as_titan 3  riff_allow_npcs 1
+coop at        name #GAMEMODE_COOP  description #GAMEMODE_COOP_HINT  image coop  "max players" 4  "max teams" 1  min_players 1
+
+# Mode of the week: already in the list
+rotation +   visible 0
+
+# Campaign: shown in the list
+Campaign +   visible 1
+
+# All modes: short countdown, free black market
+*    lobby_countdown 20  shop_price_modifier 0

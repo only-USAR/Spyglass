@@ -1,0 +1,11 @@
+# Server files taken from Titanfall Online, retail Titanfall does not contain them (paths below r1, * = any name)
+scripts/vscripts/mp/*.nut
+scripts/vscripts/mp_runoff.nut
+scripts/vscripts/mp_swampland.nut
+scripts/vscripts/mp_wargames.nut
+scripts/schedules/*.txt
+scripts/actbusy.txt
+scripts/vehicles/*.txt
+scripts/weapons/mp_projectile_orbital_strike.txt
+maps/graphs/*.ain
+cfg/spmp.cfg

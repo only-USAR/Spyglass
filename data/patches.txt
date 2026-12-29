@@ -1,0 +1,319 @@
+# Changes to the scripts of Titanfall Online, applied at the first start
+# ~ old text -> new text, in every file
+# @ file, then - old lines (consecutive, without indentation) and + new lines
+
+~ "titan_atlas_tier0" -> "titan_atlas"
+~ "titan_stryder_tier0" -> "titan_stryder"
+~ "titan_stryder", "titan_slammer" -> "titan_stryder"
+~ PAS_TTN_SLOT_0_ -> PAS_
+~ GameRules.EndMatch() -> CodeCallback_MatchIsOver()
+~ .FreezeControlsOnServer( false ) -> .FreezeControlsOnServer()
+~ .FreezeControlsOnServer( true ) -> .FreezeControlsOnServer()
+~ GAMETYPE == "tutorial" || GAMETYPE == "titan_tutorial" -> IsTrainingLevel()
+~ GAMETYPE != "tutorial" && GAMETYPE != "titan_tutorial" -> !IsTrainingLevel()
+~ GAMETYPE == "tutorial" -> IsTrainingLevel()
+~ GAMETYPE != TUTORIAL && GAMETYPE != TITAN_TUTORIAL -> !IsTrainingLevel()
+~ gameMode == TUTORIAL || gameMode == TITAN_TUTORIAL -> IsTrainingLevel()
+~ GameRules.GetGameMode() != TUTORIAL && GameRules.GetGameMode() != TITAN_TUTORIAL -> !IsTrainingLevel()
+~ GetTeamIndex(GetWinningTeam()) -> GetWinningTeam()
+~ "#NPC_TITAN_FOLLOW_MODE" -> "#NPC_AUTO_TITAN"
+~ "#NPC_TITAN_GUARD_MODE" -> "#NPC_AUTO_TITAN"
+~ "female" in tokens -> ArrayContains( tokens, "female" )
+~ ReportDevStat_RoundEnd() -> ReportDevStat_RoundEnd( level.nv.winningTeam )
+~ target.PlayerMelee_ExecutionEndTarget() -> try { target.PlayerMelee_ExecutionEndTarget() } catch ( dead ) {}
+
+@ mp/_gamestate.nut
+- thread EvacMain( level.nv.winningTeam )
++ thread EvacMain( 1 << ( level.nv.winningTeam ? level.nv.winningTeam : 0 ) )
+
+- if ( !GetTeamIndex(winningTeam) )
++ if ( !winningTeam )
+
+- PlayConversationToTeam( announcements.winningAnnouncement, GetTeamIndex(winningTeam) )
++ PlayConversationToTeam( announcements.winningAnnouncement, winningTeam )
+
+- PlayConversationToTeam( announcements.losingAnnouncement, GetTeamIndex(losingTeam) )
++ PlayConversationToTeam( announcements.losingAnnouncement, losingTeam )
+
+- level.nv.winningTeam = (1 << winningTeam)
++ level.nv.winningTeam = winningTeam
+
+- AnnounceWinner(GetTeamIndex(level.nv.winningTeam))
++ AnnounceWinner( level.nv.winningTeam )
+
+- Remote.CallFunction_NonReplay( player, "ServerCallback_AnnounceWinner", subStringIndex, GetWinnerDeterminedWait() )
++ Remote.CallFunction_NonReplay( player, "ServerCallback_AnnounceWinner", level.nv.winningTeam, subStringIndex, GetWinnerDeterminedWait() )
+
+- Remote.CallFunction_NonReplay( player, "ServerCallback_AnnounceRoundWinner", subStringIndex, GetWinnerDeterminedWait(), imcTeamScore2, militiaTeamScore2 )
++ Remote.CallFunction_NonReplay( player, "ServerCallback_AnnounceRoundWinner", level.nv.winningTeam, subStringIndex, GetWinnerDeterminedWait(), imcTeamScore2, militiaTeamScore2 )
+
+- if( IsRoundBased() && GetRoundsPlayed() > 0 )
+- return
+- // add end
+
+- //local players = GetPlayerArray()
+- //foreach ( player in players )
+- //{
+- //	player.titansBuilt = 0
+- //}
++ foreach ( player in GetPlayerArray() )
++ 	player.titansBuilt = 0
+
+# Bots spawn in the frame they join and would stay frozen
+@ mp/_gameui.nut
+- if ( IsMultiplayer() )
++ if ( IsMultiplayer() && !player.IsBot() )
+
+@ mp/_global_entities.nut
+- //	else
+- if ( IsMultiplayer() )
++ if ( IsMenuLevel() ) {}
++ else if ( IsMultiplayer() )
+
+- IncludeFile( "mp/_spawn_functions" )
++ if ( !IsLobby() )
++ 	IncludeFile( "mp/_spawn_functions" )
+
+@ mp/_music.nut
+- if (GetTeamIndex(winningTeam))
++ if ( winningTeam )
+
+- local losingTeam = GetOtherTeams(winningTeam)
+- CreateTeamMusicEvent( GetTeamIndex(winningTeam), eMusicPieceID.LEVEL_WIN, Time() )
+- CreateTeamMusicEvent( GetTeamIndex(losingTeam), eMusicPieceID.LEVEL_LOSS, Time() )
++ CreateTeamMusicEvent( winningTeam, eMusicPieceID.LEVEL_WIN, Time() )
++ CreateTeamMusicEvent( GetOtherTeam( winningTeam ), eMusicPieceID.LEVEL_LOSS, Time() )
+
+@ mp/mp_corporate.nut
+- thread SpectresNeutralizeAllOnTeam( GetTeamIndex(GetOtherTeams( level.winners )) )
++ thread SpectresNeutralizeAllOnTeam( GetOtherTeam( level.winners ) )
+
+- if ( GetTeamIndex(level.winners) == TEAM_IMC )
++ if ( level.winners == TEAM_IMC )
+
+@ mp/_score.nut
+- /* iskyfish.2016.10.31, backup
+
+- thread PlayPrioritisedConversation( event, player )
+- }
+- */
++ thread PlayPrioritisedConversation( event, player )
++ }
+
+- if ( "recentDamageHistory" in player.s || ( player.isTitan() && ( "recentDamageHistory" in player.GetTitanSoul().s ) )  )
++ if ( "recentDamageHistory" in player.s || ( player.IsTitan() && ( "recentDamageHistory" in player.GetTitanSoul().s ) ) )
+
+# Some terminals have only one slot
+@ mp/_hardpoints.nut
+- if ( terminal.s.slotsInUse >= 2 )
++ if ( terminal.s.slotsInUse >= min( 2, terminal.s.slotTable.len() ) )
+
+@ mp/_melee_titan.nut
+- e.attackerViewBody.Dissolve( ENTITY_DISSOLVE_CHAR, Vector( 0, 0, 0 ), 0 )
++ e.attackerViewBody.Dissolve( ENTITY_DISSOLVE_PINKMIST, Vector( 0, 0, 0 ), 0 )
+
+@ mp/_cinematic.nut
+- print_digm(player.GetPlayerName() + " slot = " + slot + " slotGroupIndex = " + slotGroupIndex + " SlotType = " + GetSlotType(slot))
+
+@ mp/_health_regen.nut
+- Remote.CallFunction_NonReplay( player, "ServerCallback_EnableStimmedForever" )
+
+@ mp/_mapspawn_mp.nut
+- IncludeFile( "_passives_shared" )
++ IncludeFile( "_passives_shared" )
++ IncludeFile( "mp/_burncards_utility" )
++ IncludeFile( "mp/_burncards" )
++ IncludeFile( "_burncards_shared" )
++ IncludeFile( "_ranked_shared" )
++ IncludeFile( "_persistentdata" )
++ IncludeFile( "_black_market_shared" )
++ IncludeFile( "mp/_black_market" )
++ IncludeFile( "mp/_outfit" )
+
+- IncludeFile( "mp/_rush_panel" )
+
+- IncludeFile( "mp/_bigbrother_panel" )
+
+- IncludeFile( "mp/_ai_turret_bb" )
+
+- IncludeScript( "mp/mp_titanbuild_rule" )
++ IncludeFile( "mp/_titan_timer" )
++ IncludeFile( "mp/_aftermatch" )
++ IncludeFile( "mp/_bots" )
+
+@ mp/_base_gametype.nut
+- wait 1.0
++ wait RandomFloat( 1.9, 5.9 )
+
+- thread TryGameModeAnnouncement( player )
++ if ( player.s.respawnCount == 1 || IsRoundBased() )
++ 	thread TryGameModeAnnouncement( player )
+
+- if ( !player.s.wantsRespawn && damageSource != eDamageSourceId.bbpanel_explosion )
++ if ( !player.s.wantsRespawn )
+
+- SetPilotLoadout( player, 0 )
+- SetTitanLoadout( player, 0 )
+
+- if( player.IsBot() )
+- {
+- wait 5.0
++ if ( false )
++ {
++ wait 0
+
+- if ( player.IsBot() )
+- return !GetPilotBotFlag()
+
+- if ( IsSameVector(spawnPoint, Vector(0, 0, 0)) && !player.IsBot() )
++ if ( IsSameVector( spawnPoint, Vector( 0, 0, 0 ) ) )
+
+- if ( player.IsBot() )
+- {
+- local botCaller = GetPlayerArray()[0]
++ if ( false )
++ {
++ local botCaller = null
+
+- if ( player.IsBot() )
+- {
+- local pilotBot = GetPilotBotFlag();
++ if ( false )
++ {
++ local pilotBot = false
+
+@ mp/_replacement_titans.nut
+- if ( player.IsBot() )
+- return true
+
+@ mp/_titan_health.nut
+- if ( player.IsBot() )
+- return false
+
+- if ( damageSourceIdentifier == eDamageSourceId.mp_titanweapon_minigun )
+- damage *= 1.5
+
+@ mp/class_wallrun.nut
+- Globalize( Wallrun_GiveLoadout )
+
+- Wallrun_GiveLoadout( player, pilotClassDataTable, titanClassDataTable )
++ Wallrun_GiveLoadout( player, pilotClassDataTable )
+
+- function Wallrun_GiveLoadout( player, pilotDataTable, titanDataTable )
++ function OldGiveLoadout( player, pilotDataTable, titanDataTable )
+
+@ mp/class_titan.nut
+- Globalize( GiveTitanWeaponsForPlayer )
+
+- function GiveTitanWeaponsForPlayer( player, titan, existingTitan = false )
++ function OldGiveTitanWeapons( player, titan, existingTitan = false )
+
+- local titanOSEnumIndex = 0//PersistenceGetEnumIndexForItemName( "titanOS", titanLoadoutVoice )
++ local titanOSEnumIndex = PersistenceGetEnumIndexForItemName( "titanOS", titanLoadoutVoice )
+
+@ mp/_coobj_towerdefense.nut
+- local enemies = GetNPCArrayEx( "any", GetTeamIndex(GetOtherTeams(1 << level.nv.attackingTeam), Vector(0,0,0), -1 )
++ local enemies = GetNPCArrayEx( "any", GetTeamIndex( GetOtherTeams( 1 << level.nv.attackingTeam ) ), Vector( 0, 0, 0 ), -1 )
+
+@ mp/last_titan_standing.nut
+- level.nv.eliminationMode = eEliminationMode.PilotsTitans
++ level.nv.eliminationMode = eEliminationMode.PilotsTitans
++ 
++ if ( Riff_SpawnAsTitan() == eSpawnAsTitan.Default )
++ 	level.nv.spawnAsTitan = eSpawnAsTitan.Once
++ 
++ if ( Riff_TitanAvailability() == eTitanAvailability.Default )
++ 	level.nv.titanAvailability = eTitanAvailability.Once
+
+@ mp/_titan_npc.nut
+- if( soul )
+- {
+- local PlayerTable = player.playerClassData[ "titan" ]
++ if ( false )
++ {
++ 	local PlayerTable = null
+
+- table.skin   = 0
++ table.skin   = team == TEAM_MILITIA ? 1 : 0
+
+- local npcTitan = SpawnNPCTitan( table )
++ local insignia = player.playerClassData[ "titan" ].decal
++ if ( insignia && ItemDefined( insignia ) )
++ 	table.skin = GetDecalSkinForTeam( insignia, team )
++ local npcTitan = SpawnNPCTitan( table )
+
+- //SetTitanOSForPlayer( player )
++ SetTitanOSForPlayer( player )
+
+@ mp/mp_angel_city_megacarrier.nut
+- local offset = GetTorpedoOffset( carrier, RandomInt( level.carrierTorpedoPoints.len() ) )
++ local offset = GetTorpedoOffset( carrier.GetOrigin(), carrier.GetAngles(), RandomInt( level.carrierTorpedoPoints.len() ), level.carrierTorpedoPoints )
+
+# Training: mp/_training.nut replaces it
+@ mp/mp_npe.nut
+- IncludeScript( "mp_npe_shared" )
++ IncludeScript( "mp_npe_shared" )
++ IncludeScript( "mp/_training" )
+
+- level.currentTrainingModule = moduleID  // server script
++ level.currentTrainingModule = moduleID
++ if ( moduleID >= 0 )
++ 	Remote.CallFunction_NonReplay( level.player, "ServerCallback_SetTrainingResumeChoice", moduleID )
+
+- FlagWait("ConversationOver")
+- FlagClear("ConversationOver")
+- ForcePlayConversationToPlayer( "intro_welcome", level.player )
+
+- FlagWait("ConversationOver")
+- FlagClear("ConversationOver")
+- wait 1.5
+
+- waitthread LookTraining()
++ waitthread BedroomWelcome()
+
+- //Remote.CallFunction_NonReplay( level.player, "ServerCallback_SetPlayerHasFinishedTraining" )
++ Remote.CallFunction_NonReplay( level.player, "ServerCallback_SetPlayerHasFinishedTraining" )
+
+- level.player.SetDoubleJump(false)
+- level.player.SetWallRun(false)
+
+- level.player.SetDoubleJump(true)
+- level.player.SetWallRun(true)
+
+- FlagWait("ConversationOver")
+- FlagClear("ConversationOver")
+- ForcePlayConversationToPlayer( "train_minimap_findgrunts", level.player )
++ wait 5
++ ForcePlayConversationToPlayer( "train_minimap_findgrunts", level.player )
+
+- FlagWait("ConversationOver")
+- FlagClear("ConversationOver")
+- StopHighlightMinimap()
++ wait 4.5
++ StopHighlightMinimap()
+
+- FlagWait("ConversationOver")
+- FlagClear("ConversationOver")
+- ForcePlayConversationToPlayer( "offhand_rocket_fire_name", level.player )
++ wait 10
++ ForcePlayConversationToPlayer( "offhand_rocket_fire_name", level.player )
+
+- FlagWait("ConversationOver")
+- FlagClear("ConversationOver")
+- ForcePlayConversationToPlayer( "offhand_rocket_fire_direction", level.player )
++ wait 3
++ ForcePlayConversationToPlayer( "offhand_rocket_fire_direction", level.player )
+
+- FlagWait("ConversationOver")
+- FlagClear("ConversationOver")
+- ForcePlayConversationToPlayer( "offhand_rocket_fire_finish", level.player )
++ wait 2
++ ForcePlayConversationToPlayer( "offhand_rocket_fire_finish", level.player )
+
+- GivePassive( playertitan, PAS_NUCLEAR_CORE )
+
+- FlagWait("ConversationOver")
+- FlagClear("ConversationOver")
+- DisplayTrainingPrompt( eTrainingButtonPrompts.EJECT_CONFIRM )
++ wait 6.5
++ DisplayTrainingPrompt( eTrainingButtonPrompts.EJECT_CONFIRM )
