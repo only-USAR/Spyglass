@@ -2,9 +2,9 @@
 
 Offline singleplayer for Titanfall (2014). All modes, all maps, everything unlocked, and pilot bots that fill both teams.
 
-[![Raw gameplay on YouTube](https://img.youtube.com/vi/mRoIoWqfYe8/maxresdefault.jpg)](https://youtu.be/mRoIoWqfYe8)
+[![Watch the gameplay video on YouTube](.github/preview.jpg)](https://youtu.be/mRoIoWqfYe8)
 
-Raw gameplay: a complete campaign match. All other pilots are bots.
+Raw gameplay on YouTube: a complete campaign match. All other pilots are bots.
 
 ## Install
 
